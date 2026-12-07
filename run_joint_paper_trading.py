@@ -28,6 +28,7 @@ from loguru import logger
 # Add root dir to path
 sys.path.append(str(Path(__file__).resolve().parent))
 
+from backtest.wfa_hdrl import calibrate_live_sliding_wfa
 from config.assets import get_asset
 from data.alpaca_client import AlpacaClient
 from data.kalman_filter import create_adaptive_filter
@@ -112,41 +113,76 @@ def run_joint_live_trading(
     }
 
     cfg_group = _MODE_GROUP_MAP.get(mode, "monthly_swing_champions")
-    logger.info("Loading champion parameters from {} ({})...", SAVED_CONFIGS_PATH.name, cfg_group)
-    try:
-        with open(SAVED_CONFIGS_PATH, "r") as f:
-            saved_data = json.load(f)
+    if mode != "sliding_wfa":
+        logger.info("Loading champion parameters from {} ({})...", SAVED_CONFIGS_PATH.name, cfg_group)
+        try:
+            with open(SAVED_CONFIGS_PATH, "r") as f:
+                saved_data = json.load(f)
 
-        for asset_key in ["GLD", "USO"]:
-            params = saved_data[cfg_group][asset_key]
-            assets[asset_key]["fast_w"] = int(params["fast_window"])
-            assets[asset_key]["slow_w"] = int(params["slow_window"])
-            assets[asset_key]["leverage"] = float(params["leverage_factor"])
-            assets[asset_key]["stop_pct"] = float(params["stop_loss_pct"])
+            for asset_key in ["GLD", "USO"]:
+                params = saved_data[cfg_group][asset_key]
+                assets[asset_key]["fast_w"] = int(params["fast_window"])
+                assets[asset_key]["slow_w"] = int(params["slow_window"])
+                assets[asset_key]["leverage"] = float(params["leverage_factor"])
+                assets[asset_key]["stop_pct"] = float(params["stop_loss_pct"])
 
-        logger.success("Configurations successfully parsed:")
-        for k, v in assets.items():
-            logger.info(
-                "  --> {}: SMA({}, {}) | Leverage={}x | Trailing Stop={}%",
-                k,
-                v["fast_w"],
-                v["slow_w"],
-                v["leverage"],
-                v["stop_pct"] * 100,
-            )
-    except Exception as exc:
-        logger.warning("Error loading saved JSON configs: {}. Using defaults.", exc)
+            logger.success("Configurations successfully parsed:")
+            for k, v in assets.items():
+                logger.info(
+                    "  --> {}: SMA({}, {}) | Leverage={}x | Trailing Stop={}%",
+                    k,
+                    v["fast_w"],
+                    v["slow_w"],
+                    v["leverage"],
+                    v["stop_pct"] * 100,
+                )
+        except Exception as exc:
+            logger.warning("Error loading saved JSON configs: {}. Using defaults.", exc)
+    else:
+        logger.info("Sliding WFA Mode selected: will calibrate each asset strictly on prior-year bars after history bootstrap.")
 
     # 3. Bootstrap live historical data and reconcile broker state for both symbols
+    bootstrap_lookback = 850 if mode == "sliding_wfa" else 550
+    wfa_calibration_meta = {}
     for asset_key, item in assets.items():
         symbol = item["config"].symbol
         logger.info("Bootstrapping live historical prices up to today for {} ({})...", asset_key, symbol)
-        bootstrap_df = data_client.fetch_recent_ohlcv(symbol=symbol, timeframe="1d", lookback_days=550)
+        bootstrap_df = data_client.fetch_recent_ohlcv(symbol=symbol, timeframe="1d", lookback_days=bootstrap_lookback)
         if bootstrap_df.empty:
             logger.error("Could not bootstrap live data for {}. Aborting.", asset_key)
             return
 
         item["df"] = bootstrap_df
+        if mode == "sliding_wfa":
+            asset_class = "gold" if asset_key == "GLD" else "crude_oil"
+            fast_w, slow_w, lev, stop_pct, cal_meta = calibrate_live_sliding_wfa(
+                df_raw=bootstrap_df,
+                process_noise=item["config"].kalman_process_noise,
+                measurement_noise=item["config"].kalman_measurement_noise,
+                asset_class=asset_class,
+            )
+            item["fast_w"] = fast_w
+            item["slow_w"] = slow_w
+            item["leverage"] = lev
+            item["stop_pct"] = stop_pct
+            wfa_calibration_meta[asset_key] = {
+                **cal_meta,
+                "fast": fast_w,
+                "slow": slow_w,
+                "leverage": lev,
+                "stop_pct": stop_pct,
+            }
+            logger.success(
+                "Sliding WFA calibrated {} [{} -> {}, {} bars]: SMA({}, {}) | Leverage={}x | Trailing Stop={:.1f}%",
+                asset_key,
+                cal_meta["train_start"],
+                cal_meta["train_end"],
+                cal_meta["train_bars"],
+                fast_w,
+                slow_w,
+                lev,
+                stop_pct * 100,
+            )
         pos_details = executor.get_position_details(symbol)
         reconciled = reconcile_asset_state(
             saved_entry=persisted_state.get(asset_key),
@@ -334,6 +370,7 @@ def run_joint_live_trading(
                 state_path,
                 {
                     "mode": mode,
+                    "wfa_calibration": wfa_calibration_meta,
                     "GLD": {
                         "in_pos": assets["GLD"]["in_pos"],
                         "prev_sig": assets["GLD"]["prev_sig"],
@@ -377,9 +414,9 @@ if __name__ == "__main__":
     parser.add_argument(
         "--mode",
         type=str,
-        default="swing_monthly",
-        choices=["swing_monthly", "swing_low", "swing_high"],
-        help="Swing mode: 'swing_monthly' (default), 'swing_low', or 'swing_high'.",
+        default="sliding_wfa",
+        choices=["sliding_wfa", "swing_monthly", "swing_low", "swing_high"],
+        help="Execution mode: 'sliding_wfa' (default Kalman+SMA WFA), 'swing_monthly', 'swing_low', or 'swing_high'.",
     )
     parser.add_argument("--loops", type=int, default=1, help="Number of execution iterations. Default is 1.")
     parser.add_argument("--sleep", type=int, default=10, help="Sleep time in seconds between loops. Default is 10.")

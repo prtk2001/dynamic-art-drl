@@ -9,9 +9,10 @@ on:
       strategy:
         description: 'Strategy runner to execute'
         required: true
-        default: 'swing_monthly'
+        default: 'sliding_wfa'
         type: choice
         options:
+          - sliding_wfa
           - swing_monthly
           - swing_low
           - swing_high
@@ -87,7 +88,7 @@ jobs:
           ALPACA_ENDPOINT: https://paper-api.alpaca.markets/v2
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
-          STRATEGY="${{ github.event.inputs.strategy || 'swing_monthly' }}"
+          STRATEGY="${{ github.event.inputs.strategy || 'sliding_wfa' }}"
           DRY_FLAG=""
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             DRY_FLAG="--dry-run"

@@ -18,7 +18,6 @@ from loguru import logger
 
 from backtest.metrics import calculate_performance_metrics
 from data.kalman_filter import create_adaptive_filter
-from data.preprocessor import Preprocessor
 from router.dynamic_router import DynamicRouter
 
 GLD_1D_PATH = Path("data_cache/alpaca_GLD_1d_0e106228fcad.parquet")
@@ -48,6 +47,7 @@ def load_aligned_gold_oil(
     df_gld_den = create_adaptive_filter(process_noise=0.3, measurement_noise=3.0).filter_ohlcv(df_gld_raw)
     df_uso_den = create_adaptive_filter(process_noise=0.8, measurement_noise=8.0).filter_ohlcv(df_uso_raw)
 
+    from data.preprocessor import Preprocessor
     prep = Preprocessor()
     feat_gld = prep.preprocess(df_gld_den)
     feat_uso = prep.preprocess(df_uso_den)
@@ -194,6 +194,66 @@ def generate_wfa_schedule(
         )
 
     return sig_out, lev_out, stop_out, logs
+
+
+def calibrate_live_sliding_wfa(
+    df_raw: pd.DataFrame,
+    process_noise: float,
+    measurement_noise: float,
+    asset_class: str,
+    target_year: Optional[int] = None,
+) -> Tuple[int, int, float, float, Dict[str, Any]]:
+    """Calibrate (fast, slow, leverage, stop) strictly on prior-year bars for live Sliding WFA."""
+    df_den = create_adaptive_filter(
+        process_noise=process_noise,
+        measurement_noise=measurement_noise,
+    ).filter_ohlcv(df_raw)
+
+    prices = df_den["close"].values
+    kalman_prices = df_den["kalman_price"].values
+    smas = {w: pd.Series(kalman_prices).rolling(w).mean().values for w in FAST_WINDOWS + SLOW_WINDOWS}
+
+    idx_dt = pd.DatetimeIndex(df_den.index)
+    if idx_dt.tz is None:
+        idx_ny = idx_dt.tz_localize("UTC").tz_convert("America/New_York")
+    else:
+        idx_ny = idx_dt.tz_convert("America/New_York")
+
+    yr = int(target_year) if target_year is not None else int(pd.Timestamp.now(tz="America/New_York").year)
+    ny_years = idx_ny.year
+
+    train_idx = np.where(ny_years == (yr - 1))[0]
+    if len(train_idx) >= 180:
+        t_start = int(train_idx[0])
+        t_end = int(train_idx[-1]) + 1
+        cal_label = f"calendar_{yr - 1}"
+    else:
+        prior_idx = np.where(ny_years < yr)[0]
+        if len(prior_idx) >= 180:
+            slice_idx = prior_idx[-252:]
+            t_start = int(slice_idx[0])
+            t_end = int(slice_idx[-1]) + 1
+            cal_label = f"trailing_{len(slice_idx)}_pre_{yr}"
+        else:
+            t_end = max(len(prices) - 1, 1)
+            t_start = max(0, t_end - 252)
+            cal_label = "fallback_trailing_excluding_latest"
+
+    fast_opt, slow_opt, lev_opt, stop_opt = calibrate_single_asset_grid(
+        prices=prices,
+        smas=smas,
+        train_start_idx=t_start,
+        train_end_idx=t_end,
+        asset_class=asset_class,
+    )
+    meta = {
+        "target_year": yr,
+        "train_window": cal_label,
+        "train_bars": int(t_end - t_start),
+        "train_start": str(idx_ny[t_start].date()),
+        "train_end": str(idx_ny[t_end - 1].date()),
+    }
+    return fast_opt, slow_opt, lev_opt, stop_opt, meta
 
 
 def _predict_alpha(agent_name: str, obs: np.ndarray, agents: Dict[str, Any]) -> float:

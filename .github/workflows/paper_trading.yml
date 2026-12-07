@@ -1,0 +1,112 @@
+name: Daily Paper Trading
+
+on:
+  schedule:
+    # Mon-Fri at 19:45 UTC (14:45 EST / 15:45 EDT — during US market hours year-round)
+    - cron: '45 19 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      strategy:
+        description: 'Strategy runner to execute'
+        required: true
+        default: 'swing_monthly'
+        type: choice
+        options:
+          - swing_monthly
+          - swing_low
+          - swing_high
+          - drl
+      drl_asset:
+        description: 'Asset for single-asset DRL mode (ignored for joint swing)'
+        required: false
+        default: 'GLD'
+        type: choice
+        options:
+          - GLD
+          - USO
+      dry_run:
+        description: 'Evaluate signals without submitting Alpaca orders'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  trade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check Alpaca Secrets
+        id: secrets_check
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+        run: |
+          if [ -z "$ALPACA_API_KEY" ] || [ -z "$ALPACA_SECRET_KEY" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "ALPACA_API_KEY / ALPACA_SECRET_KEY secrets not configured. Skipping."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout repository
+        if: steps.secrets_check.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10
+        if: steps.secrets_check.outputs.ready == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: 'pip'
+
+      - name: Install dependencies
+        if: steps.secrets_check.outputs.ready == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          if [ "${{ github.event.inputs.strategy }}" = "drl" ]; then
+            pip install --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+          else
+            pip install -r requirements-live.txt
+          fi
+
+      - name: Restore trading state
+        if: steps.secrets_check.outputs.ready == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: state
+          key: paper-state-${{ github.run_id }}
+          restore-keys: |
+            paper-state-
+
+      - name: Execute Paper Trading
+        if: steps.secrets_check.outputs.ready == 'true'
+        env:
+          ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          ALPACA_ENDPOINT: https://paper-api.alpaca.markets/v2
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          STRATEGY="${{ github.event.inputs.strategy || 'swing_monthly' }}"
+          DRY_FLAG=""
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            DRY_FLAG="--dry-run"
+          fi
+
+          if [ "$STRATEGY" = "drl" ]; then
+            ASSET="${{ github.event.inputs.drl_asset || 'GLD' }}"
+            if [ ! -f "checkpoints/ppo_${ASSET}_1d.zip" ]; then
+              echo "ERROR: checkpoints/ppo_${ASSET}_1d.zip not found. checkpoints/ is gitignored; commit or download checkpoints before running DRL on GitHub Actions."
+              exit 1
+            fi
+            python live_trained_runner.py --asset "$ASSET" --mode drl --loops 1 $DRY_FLAG
+          else
+            python run_joint_paper_trading.py --mode "$STRATEGY" --loops 1 $DRY_FLAG
+          fi
+
+      - name: Save trading state
+        if: always() && steps.secrets_check.outputs.ready == 'true' && github.event.inputs.dry_run != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: state
+          key: paper-state-${{ github.run_id }}

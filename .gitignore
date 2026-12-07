@@ -25,6 +25,7 @@ env/
 
 # Checkpoints & Models
 checkpoints/
+checkpoints_oos_*/
 models_saved/
 *.zip
 *.pkl
@@ -34,11 +35,12 @@ data_cache/
 *.h5
 *.hdf5
 
-# Logs
+# Logs & Live Runner State
 logs/
 *.log
 tensorboard_logs/
 runs/
+state/
 
 # OS
 .DS_Store

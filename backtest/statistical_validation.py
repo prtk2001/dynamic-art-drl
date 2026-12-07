@@ -232,22 +232,20 @@ def hansen_spa_test(
         else:
             d_c[k, :] = d[k, :]
             
-    # Recompute bootstrap statistics under centered null
-    # Draw bootstrap replicates of centered differentials
+    # Recompute bootstrap statistics under centered null using ONE shared
+    # stationary-bootstrap index path per replicate across all M models so
+    # cross-sectional correlation between models is preserved (Hansen, 2005).
     t_spa_boot = np.zeros(n_bootstraps)
     for b in range(n_bootstraps):
-        # Mean of centered resample
-        boot_means = np.zeros(M)
-        for k in range(M):
-            # Using same indices as generated before
-            indices = np.zeros(N, dtype=int)
-            indices[0] = np.random.randint(0, N)
-            for i in range(1, N):
-                if np.random.rand() < p:
-                    indices[i] = np.random.randint(0, N)
-                else:
-                    indices[i] = (indices[i-1] + 1) % N
-            boot_means[k] = d_c[k, indices].mean()
+        indices = np.zeros(N, dtype=int)
+        indices[0] = np.random.randint(0, N)
+        for i in range(1, N):
+            if np.random.rand() < p:
+                indices[i] = np.random.randint(0, N)
+            else:
+                indices[i] = (indices[i - 1] + 1) % N
+        boot_means = d_c[:, indices].mean(axis=1)
+        t_spa_boot[b] = np.max(np.sqrt(N) * boot_means / sigma_k)
             
         t_spa_boot[b] = np.max(np.sqrt(N) * boot_means / sigma_k)
         
@@ -264,3 +262,90 @@ def paired_t_test_returns(
     """
     t_stat, p_val = stats.ttest_rel(returns_model, returns_baseline)
     return float(t_stat), float(p_val)
+
+
+def _extract_trade_durations(signals: np.ndarray) -> List[int]:
+    """Extract contiguous long-position durations from a binary signal array."""
+    durations: List[int] = []
+    in_trade = False
+    start = 0
+    for i in range(1, len(signals)):
+        if signals[i - 1] > 0.0 and not in_trade:
+            in_trade = True
+            start = i
+        elif signals[i - 1] <= 0.0 and in_trade:
+            in_trade = False
+            durations.append(i - start)
+    if in_trade:
+        durations.append(len(signals) - start)
+    return durations
+
+
+def _place_shuffled_trades(n_steps: int, durations: List[int]) -> np.ndarray:
+    """Randomly place non-overlapping trade durations onto a signal array."""
+    sig = np.zeros(n_steps)
+    for dur in durations:
+        max_start = max(21, n_steps - dur - 1)
+        candidates = list(range(20, max_start))
+        np.random.shuffle(candidates)
+        for idx in candidates:
+            if idx + dur < n_steps and np.sum(sig[idx : idx + dur]) == 0:
+                sig[idx : idx + dur] = 1.0
+                break
+    return sig
+
+
+def monte_carlo_joint_trade_shuffling(
+    prices_gld: np.ndarray,
+    prices_uso: np.ndarray,
+    signals_gld: np.ndarray,
+    signals_uso: np.ndarray,
+    initial_capital: float = 100000.0,
+    lev_gld: float = 5.0,
+    lev_uso: float = 3.0,
+    buy_cost_bps: float = 5.0,
+    sell_cost_bps: float = 15.0,
+    n_shuffles: int = 1000,
+) -> np.ndarray:
+    """Apples-to-apples Joint Monte Carlo trade shuffling for 50/50 GLD+USO portfolios."""
+    n_steps = len(prices_gld)
+    buy_cost = buy_cost_bps / 10000.0
+    sell_cost = sell_cost_bps / 10000.0
+    dur_g = _extract_trade_durations(signals_gld)
+    dur_u = _extract_trade_durations(signals_uso)
+
+    shuffled_returns = []
+    for _ in range(n_shuffles):
+        shuf_g = _place_shuffled_trades(n_steps, dur_g)
+        shuf_u = _place_shuffled_trades(n_steps, dur_u)
+        cash = initial_capital
+        sh_g, sh_u = 0.0, 0.0
+        prev_g, prev_u = 0.0, 0.0
+        pv = initial_capital
+
+        for idx in range(1, n_steps):
+            cg, cu = prices_gld[idx], prices_uso[idx]
+            pv = cash + sh_g * cg + sh_u * cu
+            if pv <= 0:
+                pv = 0.0
+                break
+            sg, su = shuf_g[idx - 1], shuf_u[idx - 1]
+            if sg != prev_g:
+                tgt = (sg * (pv * 0.5) * lev_gld) / cg
+                diff = tgt - sh_g
+                cost = abs(diff) * cg * (buy_cost if diff > 0 else sell_cost)
+                cash -= diff * cg + cost
+                sh_g = tgt
+                prev_g = sg
+            if su != prev_u:
+                tgt = (su * (pv * 0.5) * lev_uso) / cu
+                diff = tgt - sh_u
+                cost = abs(diff) * cu * (buy_cost if diff > 0 else sell_cost)
+                cash -= diff * cu + cost
+                sh_u = tgt
+                prev_u = su
+            pv = cash + sh_g * cg + sh_u * cu
+
+        shuffled_returns.append((pv / initial_capital) - 1.0)
+
+    return np.array(shuffled_returns)

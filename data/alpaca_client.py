@@ -16,9 +16,9 @@ Key features
 from __future__ import annotations
 
 import hashlib
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Optional
+from typing import Optional, Tuple
 
 import pandas as pd
 from loguru import logger
@@ -38,8 +38,13 @@ from config.settings import (
 
 _ALPACA_AVAILABLE: bool = True
 try:
+    from alpaca.data.enums import DataFeed
     from alpaca.data.historical import StockHistoricalDataClient
-    from alpaca.data.requests import StockBarsRequest
+    from alpaca.data.requests import (
+        StockBarsRequest,
+        StockLatestBarRequest,
+        StockLatestTradeRequest,
+    )
     from alpaca.data.timeframe import TimeFrame
 except ImportError:
     _ALPACA_AVAILABLE = False
@@ -153,6 +158,7 @@ class AlpacaClient:
         start: Optional[str] = None,
         end: Optional[str] = None,
         use_cache: bool = True,
+        feed: Optional["DataFeed"] = None,
     ) -> pd.DataFrame:
         """Fetch OHLCV bars from Alpaca (or cache).
 
@@ -206,18 +212,31 @@ class AlpacaClient:
         )
 
         try:
-            request = StockBarsRequest(
+            req_kwargs = dict(
                 symbol_or_symbols=symbol,
                 timeframe=self._TF_MAP[timeframe],
                 start=datetime.fromisoformat(start),
                 end=datetime.fromisoformat(end),
             )
-            bars = self._client.get_stock_bars(request)
+            if feed is not None:
+                req_kwargs["feed"] = feed
+            bars = self._client.get_stock_bars(StockBarsRequest(**req_kwargs))
         except Exception as exc:
-            logger.error("Alpaca API error for {} {}: {}", symbol, timeframe, exc)
-            raise RuntimeError(
-                f"Failed to fetch {symbol} data from Alpaca: {exc}"
-            ) from exc
+            if feed is None and "SIP" in str(exc):
+                logger.info("Recent SIP restricted on free plan for {}; retrying with IEX feed.", symbol)
+                req_kwargs["feed"] = DataFeed.IEX
+                try:
+                    bars = self._client.get_stock_bars(StockBarsRequest(**req_kwargs))
+                except Exception as iex_exc:
+                    logger.error("Alpaca IEX API error for {} {}: {}", symbol, timeframe, iex_exc)
+                    raise RuntimeError(
+                        f"Failed to fetch {symbol} data from Alpaca: {iex_exc}"
+                    ) from iex_exc
+            else:
+                logger.error("Alpaca API error for {} {}: {}", symbol, timeframe, exc)
+                raise RuntimeError(
+                    f"Failed to fetch {symbol} data from Alpaca: {exc}"
+                ) from exc
 
         # Convert to DataFrame
         df = bars.df
@@ -257,6 +276,57 @@ class AlpacaClient:
             df.index.max(),
         )
         return df
+
+    def fetch_recent_ohlcv(
+        self,
+        symbol: str,
+        timeframe: str = "1d",
+        lookback_days: int = 550,
+    ) -> pd.DataFrame:
+        """Fetch live-up-to-today OHLCV bars bypassing stale cache and fixed end date."""
+        now_utc = datetime.now(timezone.utc)
+        start_str = (now_utc - timedelta(days=lookback_days)).strftime("%Y-%m-%d")
+        end_str = (now_utc + timedelta(days=1)).strftime("%Y-%m-%d")
+        return self.fetch_ohlcv(
+            symbol=symbol,
+            timeframe=timeframe,
+            start=start_str,
+            end=end_str,
+            use_cache=False,
+        )
+
+    def fetch_latest_price_with_timestamp(
+        self,
+        symbol: str,
+    ) -> Tuple[float, Optional[datetime]]:
+        """Fetch the latest traded price (or latest bar close) and timestamp from Alpaca."""
+        sym = symbol.upper()
+        try:
+            trades = self._client.get_stock_latest_trade(
+                StockLatestTradeRequest(symbol_or_symbols=sym, feed=DataFeed.IEX)
+            )
+            trade = trades.get(sym) if isinstance(trades, dict) else getattr(trades, sym, None)
+            if trade is not None and float(trade.price) > 0:
+                return float(trade.price), getattr(trade, "timestamp", None)
+        except Exception as exc:
+            logger.warning("Latest trade lookup failed for {}: {}", sym, exc)
+
+        try:
+            bars = self._client.get_stock_latest_bar(
+                StockLatestBarRequest(symbol_or_symbols=sym, feed=DataFeed.IEX)
+            )
+            bar = bars.get(sym) if isinstance(bars, dict) else getattr(bars, sym, None)
+            if bar is not None and float(bar.close) > 0:
+                return float(bar.close), getattr(bar, "timestamp", None)
+        except Exception as exc:
+            logger.warning("Latest bar lookup failed for {}: {}", sym, exc)
+
+        return 0.0, None
+
+    def fetch_latest_price(self, symbol: str) -> float:
+        """Fetch only the latest price from Alpaca (returns 0.0 on failure)."""
+        price, _ = self.fetch_latest_price_with_timestamp(symbol)
+        return price
 
     def fetch_multi(
         self,

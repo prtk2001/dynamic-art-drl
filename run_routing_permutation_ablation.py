@@ -77,9 +77,12 @@ def run_permutation_ablation():
     features_gld = feat_gld[feature_cols].values
     features_uso = feat_uso[feature_cols].values
 
-    # Load pre-trained agents
-    logger.info("Loading pre-trained DRL agent checkpoints...")
-    checkpoint_dir = Path("checkpoints")
+    # Load pre-trained agents (strict OOS 2017-trained if available)
+    default_oos_dir = Path("checkpoints_oos_2017")
+    checkpoint_dir = default_oos_dir if default_oos_dir.exists() else Path("checkpoints")
+    if checkpoint_dir.name == "checkpoints":
+        logger.warning("Using checkpoints/ (may contain 2018-2026 leakage); prefer checkpoints_oos_2017 for strict OOS.")
+    logger.info("Loading pre-trained DRL agent checkpoints from {}...", checkpoint_dir)
 
     agents_gld = {
         "DQN": DQNAgent(), "PPO": PPOAgent(),
@@ -166,9 +169,9 @@ def run_permutation_ablation():
             stop_uso = stop_uso_map.get(agent_uso_name, 0.02)
 
             pv_safe = max(p_val, 1e-8)
-            state_gld = np.concatenate([features_gld[idx],
+            state_gld = np.concatenate([features_gld[idx - 1],
                 [cash/pv_safe, (shares_gld*curr_gld)/pv_safe, (p_val-100000.0)/100000.0]])
-            state_uso = np.concatenate([features_uso[idx],
+            state_uso = np.concatenate([features_uso[idx - 1],
                 [cash/pv_safe, (shares_uso*curr_uso)/pv_safe, (p_val-100000.0)/100000.0]])
 
             sig_gld = get_signal(agent_gld_name, state_gld, agents_gld)

@@ -7,10 +7,11 @@ Translates reinforcement learning actions into buy/sell stock orders for commodi
 """
 
 from alpaca.trading.client import TradingClient
-from alpaca.trading.requests import MarketOrderRequest
-from alpaca.trading.enums import OrderSide, TimeInForce
+from alpaca.trading.requests import MarketOrderRequest, GetOrdersRequest
+from alpaca.trading.enums import OrderSide, TimeInForce, QueryOrderStatus
 from loguru import logger
-from typing import Optional, Dict, Any, List
+from datetime import datetime
+from typing import Optional, Dict, Any, List, Tuple
 
 from config.settings import (
     ALPACA_API_KEY,
@@ -18,6 +19,7 @@ from config.settings import (
     ALPACA_ENDPOINT
 )
 from config.assets import AssetConfig
+from data.alpaca_client import AlpacaClient
 
 
 class AlpacaExecutor:
@@ -34,7 +36,17 @@ class AlpacaExecutor:
             secret_key=self.secret_key,
             paper=True
         )
+        self._data_client: Optional[AlpacaClient] = None
         logger.info("AlpacaExecutor initialised. Endpoint={}", self.endpoint)
+
+    def _get_data_client(self) -> AlpacaClient:
+        """Lazily initialize Alpaca market-data client for live quote lookups."""
+        if self._data_client is None:
+            self._data_client = AlpacaClient(
+                api_key=self.api_key,
+                secret_key=self.secret_key,
+            )
+        return self._data_client
         
     def get_account_info(self) -> Dict[str, float]:
         """Fetch total portfolio value, buying power, and available cash.
@@ -48,12 +60,20 @@ class AlpacaExecutor:
             account = self.trading_client.get_account()
             return {
                 "cash": float(account.cash),
+                "equity": float(account.equity),
                 "portfolio_value": float(account.portfolio_value),
-                "buying_power": float(account.buying_power)
+                "buying_power": float(account.buying_power),
+                "multiplier": float(getattr(account, "multiplier", 2.0) or 2.0),
             }
         except Exception as e:
             logger.error("Error fetching Alpaca account: {}", e)
-            return {"cash": 0.0, "portfolio_value": 0.0, "buying_power": 0.0}
+            return {
+                "cash": 0.0,
+                "equity": 0.0,
+                "portfolio_value": 0.0,
+                "buying_power": 0.0,
+                "multiplier": 1.0,
+            }
 
     def get_positions(self) -> Dict[str, int]:
         """Get current shares held for each symbol.
@@ -67,9 +87,9 @@ class AlpacaExecutor:
             positions = self.trading_client.get_all_positions()
             pos_dict = {}
             for pos in positions:
-                # qty is string, cast to int
-                qty = int(pos.qty)
-                if pos.side == 'short':
+                # qty is string; cast via float first in case fractional shares exist
+                qty = int(float(pos.qty))
+                if str(pos.side).lower().endswith('short'):
                     qty = -qty
                 pos_dict[pos.symbol] = qty
             return pos_dict
@@ -81,6 +101,31 @@ class AlpacaExecutor:
         """Get shares held for a specific symbol."""
         positions = self.get_positions()
         return positions.get(symbol, 0)
+
+    def has_open_orders(self, symbol: str) -> bool:
+        """Return True if Alpaca already has open/pending orders for symbol."""
+        try:
+            req = GetOrdersRequest(status=QueryOrderStatus.OPEN, symbols=[symbol])
+            orders = self.trading_client.get_orders(filter=req)
+            return len(orders) > 0
+        except Exception as exc:
+            logger.warning("Could not check open orders for {}: {}", symbol, exc)
+            return False
+
+    def get_position_details(self, symbol: str) -> Dict[str, float]:
+        """Return qty, avg_entry_price, and current_price for an open position."""
+        try:
+            pos = self.trading_client.get_open_position(symbol_or_asset_id=symbol)
+            qty = int(float(pos.qty))
+            if str(pos.side).lower().endswith("short"):
+                qty = -qty
+            return {
+                "qty": qty,
+                "avg_entry_price": float(pos.avg_entry_price),
+                "current_price": float(pos.current_price),
+            }
+        except Exception:
+            return {"qty": 0, "avg_entry_price": 0.0, "current_price": 0.0}
 
     def place_order(
         self,
@@ -180,18 +225,23 @@ class AlpacaExecutor:
         
         return self.place_order(symbol=symbol, side=side, qty=trade_qty)
 
+    def get_latest_price_with_timestamp(self, symbol: str) -> Tuple[float, Optional[datetime]]:
+        """Fetch live market price and quote timestamp from Alpaca Data API (or open position)."""
+        price, ts = self._get_data_client().fetch_latest_price_with_timestamp(symbol)
+        if price > 0:
+            return price, ts
+        details = self.get_position_details(symbol)
+        if details["current_price"] > 0:
+            return details["current_price"], None
+        return 0.0, None
+
     def _get_asset_price_estimate(self, symbol: str) -> float:
-        """Fetch current valuation price of an asset, fallback if no position."""
-        try:
-            # Check if we already hold a position, which has the current price
-            position = self.trading_client.get_open_position(symbol_or_asset_id=symbol)
-            return float(position.current_price)
-        except Exception:
-            # Fallback: Query a single day's bar or use a hardcoded default for safety
-            # A robust production implementation would query historical data
-            defaults = {"GLD": 220.0, "USO": 75.0}
-            logger.warning("Could not find open position price for {}. Using default fallback.", symbol)
-            return defaults.get(symbol, 100.0)
+        """Fetch current market price from Alpaca Data API or open position (0.0 on failure)."""
+        price, _ = self.get_latest_price_with_timestamp(symbol)
+        if price > 0:
+            return price
+        logger.warning("Could not fetch live market price for {} from Alpaca.", symbol)
+        return 0.0
 
     def close_all_positions(self) -> bool:
         """Liquidate all open positions in the account."""

@@ -1,52 +1,7 @@
 {
-    "proposed_mapping_rank": 4,
+    "proposed_mapping_rank": 1,
     "total_permutations": 24,
     "results": [
-        {
-            "permutation": [
-                "DQN",
-                "DDPG",
-                "PPO",
-                "A2C"
-            ],
-            "mapping": "LOW\u2192DQN | NORMAL\u2192DDPG | HIGH\u2192PPO | EXTREME\u2192A2C",
-            "is_proposed": false,
-            "cumulative_return_pct": 155.66631742229055,
-            "annualized_return_pct": 12.212382202836093,
-            "sharpe_ratio": 0.3269400387868665,
-            "max_drawdown_pct": -57.87006435275974,
-            "total_trades": 2785
-        },
-        {
-            "permutation": [
-                "DDPG",
-                "PPO",
-                "DQN",
-                "A2C"
-            ],
-            "mapping": "LOW\u2192DDPG | NORMAL\u2192PPO | HIGH\u2192DQN | EXTREME\u2192A2C",
-            "is_proposed": false,
-            "cumulative_return_pct": 152.24989513850412,
-            "annualized_return_pct": 12.027238109089456,
-            "sharpe_ratio": 0.3012307681056023,
-            "max_drawdown_pct": -61.34530253397904,
-            "total_trades": 2791
-        },
-        {
-            "permutation": [
-                "PPO",
-                "DDPG",
-                "DQN",
-                "A2C"
-            ],
-            "mapping": "LOW\u2192PPO | NORMAL\u2192DDPG | HIGH\u2192DQN | EXTREME\u2192A2C",
-            "is_proposed": false,
-            "cumulative_return_pct": 115.92873396613497,
-            "annualized_return_pct": 9.909610797913992,
-            "sharpe_ratio": 0.29005623123829427,
-            "max_drawdown_pct": -56.94146278878777,
-            "total_trades": 2637
-        },
         {
             "permutation": [
                 "DQN",
@@ -56,11 +11,26 @@
             ],
             "mapping": "LOW\u2192DQN | NORMAL\u2192PPO | HIGH\u2192DDPG | EXTREME\u2192A2C",
             "is_proposed": true,
-            "cumulative_return_pct": 33.33854244540812,
-            "annualized_return_pct": 3.5948015091454177,
-            "sharpe_ratio": 0.16979408834325438,
-            "max_drawdown_pct": -73.20813935926313,
-            "total_trades": 3074
+            "cumulative_return_pct": 134.05988535811127,
+            "annualized_return_pct": 11.002779436604925,
+            "sharpe_ratio": 0.2680045571203068,
+            "max_drawdown_pct": -57.01575850117347,
+            "total_trades": 2998
+        },
+        {
+            "permutation": [
+                "DQN",
+                "DDPG",
+                "PPO",
+                "A2C"
+            ],
+            "mapping": "LOW\u2192DQN | NORMAL\u2192DDPG | HIGH\u2192PPO | EXTREME\u2192A2C",
+            "is_proposed": false,
+            "cumulative_return_pct": 87.36606750294315,
+            "annualized_return_pct": 8.012010348034003,
+            "sharpe_ratio": 0.24376794473454794,
+            "max_drawdown_pct": -68.247011042139,
+            "total_trades": 2943
         },
         {
             "permutation": [
@@ -71,11 +41,26 @@
             ],
             "mapping": "LOW\u2192PPO | NORMAL\u2192DQN | HIGH\u2192DDPG | EXTREME\u2192A2C",
             "is_proposed": false,
-            "cumulative_return_pct": 32.76238541609504,
-            "annualized_return_pct": 3.53975126026711,
-            "sharpe_ratio": 0.153115821135268,
-            "max_drawdown_pct": -61.14003118915726,
-            "total_trades": 2562
+            "cumulative_return_pct": 19.983041232609544,
+            "annualized_return_pct": 2.2614018463783303,
+            "sharpe_ratio": 0.11210921693944399,
+            "max_drawdown_pct": -63.6592655069282,
+            "total_trades": 2222
+        },
+        {
+            "permutation": [
+                "PPO",
+                "DDPG",
+                "DQN",
+                "A2C"
+            ],
+            "mapping": "LOW\u2192PPO | NORMAL\u2192DDPG | HIGH\u2192DQN | EXTREME\u2192A2C",
+            "is_proposed": false,
+            "cumulative_return_pct": 1.137495293084334,
+            "annualized_return_pct": 0.13893264425055563,
+            "sharpe_ratio": 0.10988509029019035,
+            "max_drawdown_pct": -78.99472558994837,
+            "total_trades": 2812
         },
         {
             "permutation": [
@@ -86,86 +71,26 @@
             ],
             "mapping": "LOW\u2192DDPG | NORMAL\u2192DQN | HIGH\u2192PPO | EXTREME\u2192A2C",
             "is_proposed": false,
-            "cumulative_return_pct": 25.5308447080171,
-            "annualized_return_pct": 2.8303564667722325,
-            "sharpe_ratio": 0.13310462125446043,
-            "max_drawdown_pct": -65.69885132796087,
-            "total_trades": 2558
+            "cumulative_return_pct": -7.233376175195949,
+            "annualized_return_pct": -0.9173921287625175,
+            "sharpe_ratio": 0.04703755664486236,
+            "max_drawdown_pct": -61.70957517408331,
+            "total_trades": 2368
         },
         {
             "permutation": [
-                "PPO",
                 "DDPG",
-                "A2C",
-                "DQN"
-            ],
-            "mapping": "LOW\u2192PPO | NORMAL\u2192DDPG | HIGH\u2192A2C | EXTREME\u2192DQN",
-            "is_proposed": false,
-            "cumulative_return_pct": 14.916739699208037,
-            "annualized_return_pct": 1.7212949993312465,
-            "sharpe_ratio": 0.09786379383443201,
-            "max_drawdown_pct": -61.16187414967872,
-            "total_trades": 2769
-        },
-        {
-            "permutation": [
-                "DQN",
-                "A2C",
-                "PPO",
-                "DDPG"
-            ],
-            "mapping": "LOW\u2192DQN | NORMAL\u2192A2C | HIGH\u2192PPO | EXTREME\u2192DDPG",
-            "is_proposed": false,
-            "cumulative_return_pct": -8.648747699979397,
-            "annualized_return_pct": -1.1042073791143747,
-            "sharpe_ratio": 0.08966148792275185,
-            "max_drawdown_pct": -73.99677992005932,
-            "total_trades": 2419
-        },
-        {
-            "permutation": [
-                "PPO",
-                "A2C",
-                "DQN",
-                "DDPG"
-            ],
-            "mapping": "LOW\u2192PPO | NORMAL\u2192A2C | HIGH\u2192DQN | EXTREME\u2192DDPG",
-            "is_proposed": false,
-            "cumulative_return_pct": -14.025683802715093,
-            "annualized_return_pct": -1.8378763340283544,
-            "sharpe_ratio": 0.07130264504552457,
-            "max_drawdown_pct": -69.10133053257402,
-            "total_trades": 2417
-        },
-        {
-            "permutation": [
-                "A2C",
                 "PPO",
                 "DQN",
-                "DDPG"
+                "A2C"
             ],
-            "mapping": "LOW\u2192A2C | NORMAL\u2192PPO | HIGH\u2192DQN | EXTREME\u2192DDPG",
+            "mapping": "LOW\u2192DDPG | NORMAL\u2192PPO | HIGH\u2192DQN | EXTREME\u2192A2C",
             "is_proposed": false,
-            "cumulative_return_pct": -33.28382994601932,
-            "annualized_return_pct": -4.846479570171914,
-            "sharpe_ratio": 0.013873553218883632,
-            "max_drawdown_pct": -67.4614891719747,
-            "total_trades": 3079
-        },
-        {
-            "permutation": [
-                "PPO",
-                "A2C",
-                "DDPG",
-                "DQN"
-            ],
-            "mapping": "LOW\u2192PPO | NORMAL\u2192A2C | HIGH\u2192DDPG | EXTREME\u2192DQN",
-            "is_proposed": false,
-            "cumulative_return_pct": -8.892273155836905,
-            "annualized_return_pct": -1.136606083012226,
-            "sharpe_ratio": -0.02195029778052842,
-            "max_drawdown_pct": -70.90596213458382,
-            "total_trades": 2515
+            "cumulative_return_pct": -39.32803287893595,
+            "annualized_return_pct": -5.9492216345257365,
+            "sharpe_ratio": -0.04756981367398897,
+            "max_drawdown_pct": -67.15740491017435,
+            "total_trades": 2883
         },
         {
             "permutation": [
@@ -176,161 +101,56 @@
             ],
             "mapping": "LOW\u2192DQN | NORMAL\u2192A2C | HIGH\u2192DDPG | EXTREME\u2192PPO",
             "is_proposed": false,
-            "cumulative_return_pct": -23.06308898697932,
-            "annualized_return_pct": -3.1670062619474137,
-            "sharpe_ratio": -0.06473934750568339,
-            "max_drawdown_pct": -74.92046590837718,
-            "total_trades": 2545
+            "cumulative_return_pct": -18.719139335813107,
+            "annualized_return_pct": -2.5119653494750427,
+            "sharpe_ratio": -0.08018894825726301,
+            "max_drawdown_pct": -68.16492632407733,
+            "total_trades": 2837
         },
         {
             "permutation": [
+                "PPO",
                 "A2C",
                 "DQN",
+                "DDPG"
+            ],
+            "mapping": "LOW\u2192PPO | NORMAL\u2192A2C | HIGH\u2192DQN | EXTREME\u2192DDPG",
+            "is_proposed": false,
+            "cumulative_return_pct": -31.331965240747593,
+            "annualized_return_pct": -4.509078004951861,
+            "sharpe_ratio": -0.1828607647079618,
+            "max_drawdown_pct": -70.02006617622233,
+            "total_trades": 2495
+        },
+        {
+            "permutation": [
+                "DQN",
+                "A2C",
                 "PPO",
                 "DDPG"
             ],
-            "mapping": "LOW\u2192A2C | NORMAL\u2192DQN | HIGH\u2192PPO | EXTREME\u2192DDPG",
+            "mapping": "LOW\u2192DQN | NORMAL\u2192A2C | HIGH\u2192PPO | EXTREME\u2192DDPG",
             "is_proposed": false,
-            "cumulative_return_pct": -49.07158966936078,
-            "annualized_return_pct": -7.948647162202671,
-            "sharpe_ratio": -0.0717786351293562,
-            "max_drawdown_pct": -72.45433169616715,
-            "total_trades": 2505
+            "cumulative_return_pct": -34.1250296139022,
+            "annualized_return_pct": -4.994567170315256,
+            "sharpe_ratio": -0.19907727044191126,
+            "max_drawdown_pct": -70.67837490377802,
+            "total_trades": 2700
         },
         {
             "permutation": [
-                "A2C",
-                "DDPG",
                 "PPO",
-                "DQN"
-            ],
-            "mapping": "LOW\u2192A2C | NORMAL\u2192DDPG | HIGH\u2192PPO | EXTREME\u2192DQN",
-            "is_proposed": false,
-            "cumulative_return_pct": -40.203350018884635,
-            "annualized_return_pct": -6.116837779066941,
-            "sharpe_ratio": -0.12093002568738931,
-            "max_drawdown_pct": -63.08294387806562,
-            "total_trades": 2898
-        },
-        {
-            "permutation": [
                 "A2C",
-                "PPO",
                 "DDPG",
                 "DQN"
             ],
-            "mapping": "LOW\u2192A2C | NORMAL\u2192PPO | HIGH\u2192DDPG | EXTREME\u2192DQN",
+            "mapping": "LOW\u2192PPO | NORMAL\u2192A2C | HIGH\u2192DDPG | EXTREME\u2192DQN",
             "is_proposed": false,
-            "cumulative_return_pct": -29.74708749247187,
-            "annualized_return_pct": -4.24124821222176,
-            "sharpe_ratio": -0.1491751983428205,
-            "max_drawdown_pct": -80.60743232816863,
-            "total_trades": 3043
-        },
-        {
-            "permutation": [
-                "DQN",
-                "DDPG",
-                "A2C",
-                "PPO"
-            ],
-            "mapping": "LOW\u2192DQN | NORMAL\u2192DDPG | HIGH\u2192A2C | EXTREME\u2192PPO",
-            "is_proposed": false,
-            "cumulative_return_pct": -55.67409496677701,
-            "annualized_return_pct": -9.504244210587064,
-            "sharpe_ratio": -0.16026667014009816,
-            "max_drawdown_pct": -77.95920486864104,
-            "total_trades": 2932
-        },
-        {
-            "permutation": [
-                "A2C",
-                "DDPG",
-                "DQN",
-                "PPO"
-            ],
-            "mapping": "LOW\u2192A2C | NORMAL\u2192DDPG | HIGH\u2192DQN | EXTREME\u2192PPO",
-            "is_proposed": false,
-            "cumulative_return_pct": -52.385287741885456,
-            "annualized_return_pct": -8.705706839100202,
-            "sharpe_ratio": -0.16477105337704318,
-            "max_drawdown_pct": -72.44274682934702,
-            "total_trades": 2834
-        },
-        {
-            "permutation": [
-                "DDPG",
-                "PPO",
-                "A2C",
-                "DQN"
-            ],
-            "mapping": "LOW\u2192DDPG | NORMAL\u2192PPO | HIGH\u2192A2C | EXTREME\u2192DQN",
-            "is_proposed": false,
-            "cumulative_return_pct": -30.119915925215945,
-            "annualized_return_pct": -4.303772374700909,
-            "sharpe_ratio": -0.1925740403408979,
-            "max_drawdown_pct": -70.40752836564795,
-            "total_trades": 2971
-        },
-        {
-            "permutation": [
-                "DDPG",
-                "A2C",
-                "DQN",
-                "PPO"
-            ],
-            "mapping": "LOW\u2192DDPG | NORMAL\u2192A2C | HIGH\u2192DQN | EXTREME\u2192PPO",
-            "is_proposed": false,
-            "cumulative_return_pct": -54.904409074682206,
-            "annualized_return_pct": -9.312813743926718,
-            "sharpe_ratio": -0.25790575754082606,
-            "max_drawdown_pct": -83.17933271456718,
-            "total_trades": 2500
-        },
-        {
-            "permutation": [
-                "A2C",
-                "DQN",
-                "DDPG",
-                "PPO"
-            ],
-            "mapping": "LOW\u2192A2C | NORMAL\u2192DQN | HIGH\u2192DDPG | EXTREME\u2192PPO",
-            "is_proposed": false,
-            "cumulative_return_pct": -51.6807666867078,
-            "annualized_return_pct": -8.54096411287576,
-            "sharpe_ratio": -0.30481836150221275,
-            "max_drawdown_pct": -81.97816543776742,
-            "total_trades": 2531
-        },
-        {
-            "permutation": [
-                "DDPG",
-                "A2C",
-                "PPO",
-                "DQN"
-            ],
-            "mapping": "LOW\u2192DDPG | NORMAL\u2192A2C | HIGH\u2192PPO | EXTREME\u2192DQN",
-            "is_proposed": false,
-            "cumulative_return_pct": -53.25814383543833,
-            "annualized_return_pct": -8.91280443616248,
-            "sharpe_ratio": -0.31292472585414,
-            "max_drawdown_pct": -80.46471626329638,
-            "total_trades": 2599
-        },
-        {
-            "permutation": [
-                "DQN",
-                "PPO",
-                "A2C",
-                "DDPG"
-            ],
-            "mapping": "LOW\u2192DQN | NORMAL\u2192PPO | HIGH\u2192A2C | EXTREME\u2192DDPG",
-            "is_proposed": false,
-            "cumulative_return_pct": -65.03534694875037,
-            "annualized_return_pct": -12.101438979255509,
-            "sharpe_ratio": -0.49702528381297145,
-            "max_drawdown_pct": -72.61331350568851,
-            "total_trades": 3028
+            "cumulative_return_pct": -48.838333909675235,
+            "annualized_return_pct": -7.897000391588849,
+            "sharpe_ratio": -0.2529785364336781,
+            "max_drawdown_pct": -84.37985768069484,
+            "total_trades": 2859
         },
         {
             "permutation": [
@@ -341,11 +161,176 @@
             ],
             "mapping": "LOW\u2192DDPG | NORMAL\u2192DQN | HIGH\u2192A2C | EXTREME\u2192PPO",
             "is_proposed": false,
-            "cumulative_return_pct": -64.2131226903323,
-            "annualized_return_pct": -11.850298313929663,
-            "sharpe_ratio": -0.5166730868276378,
-            "max_drawdown_pct": -80.44061529779869,
-            "total_trades": 2529
+            "cumulative_return_pct": -34.80795040930149,
+            "annualized_return_pct": -5.1160159444836655,
+            "sharpe_ratio": -0.3358215186556777,
+            "max_drawdown_pct": -69.9963817700274,
+            "total_trades": 2533
+        },
+        {
+            "permutation": [
+                "DQN",
+                "DDPG",
+                "A2C",
+                "PPO"
+            ],
+            "mapping": "LOW\u2192DQN | NORMAL\u2192DDPG | HIGH\u2192A2C | EXTREME\u2192PPO",
+            "is_proposed": false,
+            "cumulative_return_pct": -55.796576227361626,
+            "annualized_return_pct": -9.534975359764974,
+            "sharpe_ratio": -0.3533902229426795,
+            "max_drawdown_pct": -69.29296917086519,
+            "total_trades": 3146
+        },
+        {
+            "permutation": [
+                "PPO",
+                "DDPG",
+                "A2C",
+                "DQN"
+            ],
+            "mapping": "LOW\u2192PPO | NORMAL\u2192DDPG | HIGH\u2192A2C | EXTREME\u2192DQN",
+            "is_proposed": false,
+            "cumulative_return_pct": -60.69045444695925,
+            "annualized_return_pct": -10.828562447529933,
+            "sharpe_ratio": -0.3861953317371098,
+            "max_drawdown_pct": -71.64524985443923,
+            "total_trades": 3108
+        },
+        {
+            "permutation": [
+                "A2C",
+                "DQN",
+                "DDPG",
+                "PPO"
+            ],
+            "mapping": "LOW\u2192A2C | NORMAL\u2192DQN | HIGH\u2192DDPG | EXTREME\u2192PPO",
+            "is_proposed": false,
+            "cumulative_return_pct": -52.50476926179288,
+            "annualized_return_pct": -8.733857804718358,
+            "sharpe_ratio": -0.4472666779018281,
+            "max_drawdown_pct": -73.29935194216918,
+            "total_trades": 2709
+        },
+        {
+            "permutation": [
+                "DDPG",
+                "A2C",
+                "DQN",
+                "PPO"
+            ],
+            "mapping": "LOW\u2192DDPG | NORMAL\u2192A2C | HIGH\u2192DQN | EXTREME\u2192PPO",
+            "is_proposed": false,
+            "cumulative_return_pct": -76.21573028324289,
+            "annualized_return_pct": -16.16192027527893,
+            "sharpe_ratio": -0.6077593154449659,
+            "max_drawdown_pct": -87.77582452577343,
+            "total_trades": 2788
+        },
+        {
+            "permutation": [
+                "A2C",
+                "PPO",
+                "DQN",
+                "DDPG"
+            ],
+            "mapping": "LOW\u2192A2C | NORMAL\u2192PPO | HIGH\u2192DQN | EXTREME\u2192DDPG",
+            "is_proposed": false,
+            "cumulative_return_pct": -59.244403771414646,
+            "annualized_return_pct": -10.432268098522602,
+            "sharpe_ratio": -0.6191585812141226,
+            "max_drawdown_pct": -69.00846100522716,
+            "total_trades": 3030
+        },
+        {
+            "permutation": [
+                "A2C",
+                "DDPG",
+                "DQN",
+                "PPO"
+            ],
+            "mapping": "LOW\u2192A2C | NORMAL\u2192DDPG | HIGH\u2192DQN | EXTREME\u2192PPO",
+            "is_proposed": false,
+            "cumulative_return_pct": -81.92841114001733,
+            "annualized_return_pct": -18.941533851647797,
+            "sharpe_ratio": -0.6389873437997375,
+            "max_drawdown_pct": -85.7629496674575,
+            "total_trades": 3238
+        },
+        {
+            "permutation": [
+                "DDPG",
+                "A2C",
+                "PPO",
+                "DQN"
+            ],
+            "mapping": "LOW\u2192DDPG | NORMAL\u2192A2C | HIGH\u2192PPO | EXTREME\u2192DQN",
+            "is_proposed": false,
+            "cumulative_return_pct": -81.39376899317998,
+            "annualized_return_pct": -18.650925722600753,
+            "sharpe_ratio": -0.6640294823905591,
+            "max_drawdown_pct": -89.36546127202496,
+            "total_trades": 2913
+        },
+        {
+            "permutation": [
+                "A2C",
+                "DDPG",
+                "PPO",
+                "DQN"
+            ],
+            "mapping": "LOW\u2192A2C | NORMAL\u2192DDPG | HIGH\u2192PPO | EXTREME\u2192DQN",
+            "is_proposed": false,
+            "cumulative_return_pct": -83.25819193876345,
+            "annualized_return_pct": -19.69845272571916,
+            "sharpe_ratio": -0.6921302587788948,
+            "max_drawdown_pct": -86.34622795499418,
+            "total_trades": 3377
+        },
+        {
+            "permutation": [
+                "A2C",
+                "DQN",
+                "PPO",
+                "DDPG"
+            ],
+            "mapping": "LOW\u2192A2C | NORMAL\u2192DQN | HIGH\u2192PPO | EXTREME\u2192DDPG",
+            "is_proposed": false,
+            "cumulative_return_pct": -61.12896099257286,
+            "annualized_return_pct": -10.95126401379687,
+            "sharpe_ratio": -0.6957040603163418,
+            "max_drawdown_pct": -75.07392013985928,
+            "total_trades": 2533
+        },
+        {
+            "permutation": [
+                "DQN",
+                "PPO",
+                "A2C",
+                "DDPG"
+            ],
+            "mapping": "LOW\u2192DQN | NORMAL\u2192PPO | HIGH\u2192A2C | EXTREME\u2192DDPG",
+            "is_proposed": false,
+            "cumulative_return_pct": -59.83027906273477,
+            "annualized_return_pct": -10.59131881769252,
+            "sharpe_ratio": -0.7288340098811374,
+            "max_drawdown_pct": -73.20062827594508,
+            "total_trades": 2926
+        },
+        {
+            "permutation": [
+                "A2C",
+                "PPO",
+                "DDPG",
+                "DQN"
+            ],
+            "mapping": "LOW\u2192A2C | NORMAL\u2192PPO | HIGH\u2192DDPG | EXTREME\u2192DQN",
+            "is_proposed": false,
+            "cumulative_return_pct": -80.45568967903486,
+            "annualized_return_pct": -18.15828271213894,
+            "sharpe_ratio": -0.7538074305287985,
+            "max_drawdown_pct": -90.60575310118678,
+            "total_trades": 3363
         },
         {
             "permutation": [
@@ -356,11 +341,26 @@
             ],
             "mapping": "LOW\u2192PPO | NORMAL\u2192DQN | HIGH\u2192A2C | EXTREME\u2192DDPG",
             "is_proposed": false,
-            "cumulative_return_pct": -77.5635241480875,
-            "annualized_return_pct": -16.760109511200895,
-            "sharpe_ratio": -0.9109715411910679,
-            "max_drawdown_pct": -78.81241131908087,
-            "total_trades": 2342
+            "cumulative_return_pct": -71.91937908549816,
+            "annualized_return_pct": -14.435529305749073,
+            "sharpe_ratio": -0.9627999435312898,
+            "max_drawdown_pct": -75.9057435139789,
+            "total_trades": 2204
+        },
+        {
+            "permutation": [
+                "DDPG",
+                "PPO",
+                "A2C",
+                "DQN"
+            ],
+            "mapping": "LOW\u2192DDPG | NORMAL\u2192PPO | HIGH\u2192A2C | EXTREME\u2192DQN",
+            "is_proposed": false,
+            "cumulative_return_pct": -84.00675916842225,
+            "annualized_return_pct": -20.148067283995285,
+            "sharpe_ratio": -0.9685856796350047,
+            "max_drawdown_pct": -88.99094561757354,
+            "total_trades": 3205
         }
     ]
 }

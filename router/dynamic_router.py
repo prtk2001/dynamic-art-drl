@@ -129,18 +129,20 @@ class DynamicRouter:
         self,
         regime: MarketRegime
     ) -> str:
-        """Map volatility regime to the most suitable DRL agent.
-        
-        - EXTREME_VOLATILITY: DQN (Conservative discrete anchor, prevents drawdown)
-        - HIGH_VOLATILITY:    A2C (Synchronous fast-adapting actor-critic)
-        - NORMAL_VOLATILITY:  PPO (Robust, stable on-policy trend-following)
-        - LOW_VOLATILITY:     DDPG (Continuous off-policy control for precise scaling)
+        """Map volatility regime to the documented specialist DRL agent.
+
+        Aligned with research_paper.md (Sections 3.3, 3.4, 5.7, 7) and the
+        24-permutation ablation ranking (#1 out of 24 on strict OOS 2017 models):
+        - LOW_VOLATILITY:     DQN  (Discrete noise-gate, curbs low-vol churn)
+        - NORMAL_VOLATILITY:  PPO  (Stable on-policy trend-following)
+        - HIGH_VOLATILITY:    DDPG (Continuous off-policy breakout scaling)
+        - EXTREME_VOLATILITY: A2C  (Fast-adapting actor-critic in crisis states)
         """
         mapping = {
-            MarketRegime.EXTREME_VOLATILITY: "DQN",
-            MarketRegime.HIGH_VOLATILITY: "A2C",
+            MarketRegime.LOW_VOLATILITY: "DQN",
             MarketRegime.NORMAL_VOLATILITY: "PPO",
-            MarketRegime.LOW_VOLATILITY: "DDPG"
+            MarketRegime.HIGH_VOLATILITY: "DDPG",
+            MarketRegime.EXTREME_VOLATILITY: "A2C",
         }
         return mapping[regime]
         
